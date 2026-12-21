@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tính cước nguyên chuyến Văn Minh</title>
+<meta name="claude:search" content="Công cụ tính cước vận chuyển nguyên chuyến 2026. Chọn tuyến, loại xe và phụ phí để ra tổng tiền đã gồm VAT 8%, kèm bảng giá tra cứu.">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef3ee;--card:#fff;--ink:#14291d;--mute:#5b6e62;--line:#cbd8ce;--green:#0b6b3a;--on:#fff;--sun:#ffd23f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1b14;--card:#17271d;--ink:#e8f1ea;--mute:#9db2a4;--line:#304638;--green:#4cc184;--on:#08170e}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1b14;--card:#17271d;--ink:#e8f1ea;--mute:#9db2a4;--line:#304638;--green:#4cc184;--on:#08170e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Be Vietnam Pro",system-ui,sans-serif}
+main{max-width:980px;margin:auto;padding:20px 16px}
+h1{font-size:1.6rem;margin:0;color:var(--green)}h2{font-size:1.05rem;margin:0 0 10px}
+p{margin:4px 0 16px;color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;align-items:start}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+label{display:block;font-size:.85rem;color:var(--mute);margin-bottom:8px}
+select,input{width:100%;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 10px;align-items:end}
+.road{display:flex;align-items:center;gap:8px;font-weight:600;margin:6px 0}
+.road i{flex:1;border-top:3px dashed var(--sun)}
+.total{font-size:2.1rem;font-weight:800;color:var(--green);font-variant-numeric:tabular-nums}
+.row{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--line)}
+.row span:last-child{text-align:right;white-space:nowrap}
+button{font:600 1rem "Be Vietnam Pro",system-ui,sans-serif;background:var(--green);color:var(--on);border:0;border-radius:6px;padding:10px 16px;margin-top:12px;cursor:pointer}
+:focus-visible{outline:3px solid var(--sun);outline-offset:1px}
+.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.85rem;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}tbody tr{cursor:pointer}tr.on{background:var(--green);color:var(--on)}
+</style></head><body><main>
+<h1>Tính cước nguyên chuyến Văn Minh</h1>
+<p>Bảng giá 2026. Giá trọn chuyến một chiều, đã gồm VAT 8%.</p>
+<div class="grid">
+<div>
+<section><h2>Chuyến hàng</h2>
+<div class="two"><label>Điểm đi<select id="from"></select></label><label>Điểm đến<select id="to"></select></label></div>
+<label>Loại xe<select id="veh"></select></label>
+<label>Số chuyến<input id="trips" type="number" min="1" value="1"></label></section>
+<section><h2>Phụ phí (tổng cho cả đơn hàng)</h2>
+<div class="two">
+<label>Giờ chờ khi nhận hàng<input id="w1" type="number" min="0" value="0"></label>
+<label>Giờ chờ khi giao hàng<input id="w2" type="number" min="0" value="0"></label>
+<label>Số đêm lưu xe<input id="s1" type="number" min="0" value="0"></label>
+<label>Điểm giao / nhận thêm (trong 20 km)<input id="s2" type="number" min="0" value="0"></label>
+<label>Số điểm rớt<input id="s3" type="number" min="0" value="0"></label>
+<label>Km vượt bán kính 20 km<input id="s4" type="number" min="0" value="0"></label></div>
+<p>Giờ chờ: nhập tổng số giờ thực tế, hệ thống trừ 2 giờ miễn phí ở mỗi đầu (tính cho một điểm nhận và một điểm giao).</p></section>
+</div>
+<section aria-live="polite"><h2>Báo giá</h2><div id="quote"></div><button id="copy">Sao chép báo giá</button></section>
+</div>
+<section><h2>Bảng giá tuyến</h2><p>Bấm vào một dòng để tính cước tuyến đó.</p><div class="wrap"><table id="tbl"></table></div></section>
+</main>
+<script>
+const H="Hà Nội",T="Thanh Hóa",D="Diễn Châu",V="Vinh",HT="Hà Tĩnh",Q="Quảng Bình",N="Đà Nẵng";
+const R=[
+[H,T,155,4500000,6600000,7900000,9200000],[H,D,259,5700000,7900000,8500000,9500000],[H,V,300,6600000,9000000,10500000,10205798],[H,HT,345,7900000,9200000,11100000,12700000],[H,Q,495,9200000,10500000,13547520,16257024],[H,N,765,15600000,19500000,22000000,22900000],
+[T,H,155,2600000,4400000,5600000,5600000],[D,H,259,4390400,5393920,5895680,7526400],[V,H,300,3400000,5600000,6272000,8153600],[HT,H,345,5644800,7200000,7902720,8153600],[Q,H,495,4700000,7902720,10536960,11063808],[N,H,765,7800000,9700000,10662400,14300000],
+[HT,V,46,1354752,3300000,4900000,5300000],[V,HT,46,1354752,3300000,4900000,5300000],[HT,D,89,2709504,4000000,4900000,5600000],[D,HT,89,2438554,4000000,4900000,5600000],[D,T,120,3200000,5000000,6200000,7100000],[T,D,120,3300000,4600000,4600000,6600000],[V,T,152,3900000,4600000,5400000,5644800],[T,V,152,3900000,5600000,6600000,7800000],[HT,Q,156,2900000,6100000,7400000,8500000],[Q,HT,156,2900000,6100000,7400000,8500000],[HT,T,198,4700000,6600000,7900000,9200000],[T,HT,198,4700000,6600000,8100000,9300000],[Q,V,206,5000000,7100000,8700000,10200000],[V,Q,206,5000000,6600000,8000000,8128512],[D,Q,233,5300000,7400000,9100000,10700000],[Q,D,233,5300000,7400000,9100000,10700000],[Q,N,267,6100000,8400000,10300000,11600000],[Q,T,342,6700000,9200000,11400000,13500000],[T,Q,342,6700000,8800000,11200000,12600000],[HT,N,409,8400000,11500000,11800000,16200000],[V,N,460,8500000,12600000,11289600,12418560],[D,N,487,10600000,12900000,15900000,18400000],[T,N,596,11900000,14700000,14700000,14700000],
+[D,V,39,1354752,3000000,3600000,4900000],[V,D,39,1354752,3200000,4300000,4900000]];
+const X=["Xe đến 3,5 tấn","Xe 5–7 tấn","Xe 8–10 tấn","Xe 12–15 tấn"];
+const F=[["Chờ quá giờ",[210600,348300,348300,348300],"giờ"],["Lưu đêm",[1701000,2835000,2835000,2835000],"đêm"],["Thêm điểm giao / nhận",[210600,348300,348300,348300],"điểm"],["Rớt điểm",[210600,348300,348300,348300],"điểm"],["Vượt bán kính",[16200,22680,23760,25920],"km"]];
+const $=id=>document.getElementById(id),f=n=>Math.round(n).toLocaleString("vi-VN")+" đ";
+const num=id=>Math.max(0,Number($(id).value)||0);
+const opts=(el,a,v)=>{el.innerHTML=a.map(x=>`<option>${x}</option>`).join("");if(a.includes(v))el.value=v};
+let text="";
+function dests(){opts($("to"),R.filter(r=>r[0]===$("from").value).map(r=>r[1]),$("to").value)}
+function calc(){
+ const r=R.find(r=>r[0]===$("from").value&&r[1]===$("to").value),v=$("veh").selectedIndex,n=Math.max(1,Math.floor(num("trips")));
+ const q=[Math.max(0,num("w1")-2)+Math.max(0,num("w2")-2),num("s1"),num("s2"),num("s3"),num("s4")];
+ const lines=[[`Cước ${n} chuyến × ${f(r[3+v])}`,n*r[3+v]]];
+ F.forEach((x,i)=>{if(q[i])lines.push([`${x[0]}: ${q[i]} ${x[2]} × ${f(x[1][v])}`,q[i]*x[1][v]])});
+ const sum=lines.reduce((a,l)=>a+l[1],0),net=Math.round(sum/1.08);
+ const all=[...lines,["Trước VAT",net],["VAT 8%",sum-net]];
+ $("quote").innerHTML=`<div class="road"><span>${r[0]}</span><i></i><span>${r[2]} km</span><i></i><span>${r[1]}</span></div><div>${X[v]}</div><div class="total">${f(sum)}</div>`+all.map(l=>`<div class="row"><span>${l[0]}</span><span>${f(l[1])}</span></div>`).join("");
+ text=`BÁO GIÁ CƯỚC VẬN CHUYỂN – VĂN MINH\nTuyến: ${r[0]} – ${r[1]} (${r[2]} km)\n${X[v]}\n`+all.map(l=>`${l[0]}: ${f(l[1])}`).join("\n")+`\nTỔNG (đã gồm VAT): ${f(sum)}`;
+ $("copy").textContent="Sao chép báo giá";
+ document.querySelectorAll("tbody tr").forEach(tr=>tr.className=R[tr.dataset.i]===r?"on":"");
+}
+opts($("from"),[...new Set(R.map(r=>r[0]))]);opts($("veh"),X);dests();
+$("tbl").innerHTML="<thead><tr><th>Tuyến</th><th>Km</th>"+X.map(x=>`<th>${x}</th>`).join("")+"</tr></thead><tbody>"+R.map((r,i)=>`<tr data-i="${i}" tabindex="0"><td>${r[0]} – ${r[1]}</td><td>${r[2]}</td>`+r.slice(3).map(p=>`<td>${p.toLocaleString("vi-VN")}</td>`).join("")+"</tr>").join("")+"</tbody>";
+function pick(e){const tr=e.target.closest("tbody tr");if(!tr)return;const r=R[tr.dataset.i];$("from").value=r[0];dests();$("to").value=r[1];calc();$("quote").scrollIntoView({block:"nearest"})}
+$("tbl").onclick=pick;$("tbl").onkeydown=e=>{if(e.key==="Enter")pick(e)};
+$("from").onchange=()=>{dests();calc()};
+document.querySelectorAll("select:not(#from),input").forEach(e=>e.addEventListener("input",calc));
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText(text);$("copy").textContent="Đã sao chép báo giá"}catch(e){$("copy").textContent="Không sao chép được, hãy bôi đen báo giá để chép"}};
+calc();
+</script></body></html>
